@@ -1,0 +1,38 @@
+{
+  "bedtools": [
+    {"name":"annotate","args":["-i","processed.bed","-files","processed1.bed","processed2.bed"]},
+    {"name":"closest","args":["-a","processed1.bed","-b","processed2.bed","-g","genome.txt"]},
+    {"name":"cluster","args":["-i","processed.bed"]},
+    {"name":"complement","args":["-i","processed.bed","-g","genome.txt"]},
+    {"name":"coverage","args":["-a","processed1.bed","-b","processed2.bed"]},
+    {"name":"flank","args":["-i","processed.bed","-g","genome.txt","-b","100"]},
+    {"name":"genomecov","args":["-i","processed.bed","-g","genome.txt"]},
+    {"name":"groupby","args":["-i","processed.bed","-g","1","-c","2","-o","count"]},
+    {"name":"igv","args":["-i","processed.bed"]},
+    {"name":"intersect","args":["-a","processed1.bed","-b","processed2.bed"]},
+    {"name":"jaccard","args":["-a","processed1.bed","-b","processed2.bed","-g","genome.txt"]},
+    {"name":"links","args":["-i","processed.bed"]},
+    {"name":"makewindows","args":["-b","processed.bed","-w","1000"]},
+    {"name":"map","args":["-a","processed1.bed","-b","processed2.bed","-g","genome.txt","-c","5","-o","mean"]},
+    {"name":"merge","args":["-i","processed.bed"]},
+    {"name":"multiinter","args":["-i","processed1.bed","processed2.bed"]},
+    {"name":"random","args":["-g","genome.txt","-l","100","-n","10000","-seed","{seed}"]},
+    {"name":"reldist","args":["-a","processed1.bed","-b","processed2.bed"]},
+    {"name":"shift","args":["-i","processed.bed","-g","genome.txt","-p","100","-m","-50"]},
+    {"name":"shuffle","args":["-i","processed.bed","-g","genome.txt","-seed","{seed}"]},
+    {"name":"slop","args":["-i","processed.bed","-g","genome.txt","-b","100"]},
+    {"name":"sort","args":["-i","shuffled.bed"]},
+    {"name":"subtract","args":["-a","processed1.bed","-b","processed2.bed"]},
+    {"name":"summary","args":["-i","processed.bed","-g","genome.txt"]},
+    {"name":"window","args":["-a","processed1.bed","-b","processed2.bed","-w","1000"]}
+  ],
+  "samtools": [
+    {"name":"collate","args":["--no-PG","--output-fmt","SAM","-T","{temp}/collate","-o","/dev/null","processed.bam"]},
+    {"name":"fixmate","args":["--no-PG","-O","SAM","fixmate.bam","/dev/null"]},
+    {"name":"idxstats","args":["processed.bam"]},
+    {"name":"merge","args":["--no-PG","-O","SAM","-s","{seed}","-f","/dev/null","processed1.bam","processed2.bam"]},
+    {"name":"reset","args":["--no-PG","-O","SAM","-o","/dev/null","processed.bam"]},
+    {"name":"sort","args":["--no-PG","-O","SAM","-T","{temp}/sort","-o","/dev/null","shuffled.bam"]}
+  ],
+  "excluded_cli_only": {"bedtools":["expand","overlap"],"samtools":["view","index","split"]}
+}

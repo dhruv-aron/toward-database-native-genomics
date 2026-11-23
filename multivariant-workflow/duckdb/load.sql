@@ -1,0 +1,18 @@
+SET threads=8;
+SET memory_limit='40GB';
+SET temp_directory='@OUTPUT@/load-spill';
+BEGIN TRANSACTION;
+CREATE TABLE samples (sample_id VARCHAR, cell_type VARCHAR, replicate_id VARCHAR, source_accession VARCHAR);
+COPY samples FROM '@PREPARED@/samples.tsv' (FORMAT CSV, DELIMITER '	', HEADER true, QUOTE '', ESCAPE '', NULL '\N');
+CREATE TABLE alignments (alignment_id VARCHAR, sample_id VARCHAR, chrom VARCHAR, start0 BIGINT, end0 BIGINT, flag INTEGER, mapq INTEGER);
+COPY alignments FROM '@PREPARED@/alignments.tsv' (FORMAT CSV, DELIMITER '	', HEADER true, QUOTE '', ESCAPE '', NULL '\N');
+CREATE TABLE raw_peaks (source_id VARCHAR, chrom VARCHAR, start0 BIGINT, end0 BIGINT);
+COPY raw_peaks FROM '@PREPARED@/raw_peaks.tsv' (FORMAT CSV, DELIMITER '	', HEADER true, QUOTE '', ESCAPE '', NULL '\N');
+CREATE TABLE raw_variants (variant_id VARCHAR, chrom VARCHAR, start0 BIGINT, end0 BIGINT, ref VARCHAR, alt VARCHAR, af DOUBLE, filter_status VARCHAR, af_valid BOOLEAN);
+COPY raw_variants FROM '@PREPARED@/raw_variants.tsv' (FORMAT CSV, DELIMITER '	', HEADER true, QUOTE '', ESCAPE '', NULL '\N');
+CREATE TABLE gene_tss (gene_id VARCHAR, gene_name VARCHAR, gene_type VARCHAR, chrom VARCHAR, start0 BIGINT, end0 BIGINT, strand VARCHAR);
+COPY gene_tss FROM '@PREPARED@/gene_tss.tsv' (FORMAT CSV, DELIMITER '	', HEADER true, QUOTE '', ESCAPE '', NULL '\N');
+CREATE TABLE chromosomes (chrom VARCHAR, length BIGINT, chrom_order INTEGER);
+COPY chromosomes FROM '@PREPARED@/chromosomes.tsv' (FORMAT CSV, DELIMITER '	', HEADER true, QUOTE '', ESCAPE '', NULL '\N');
+COMMIT;
+CHECKPOINT;

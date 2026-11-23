@@ -1,0 +1,1 @@
+SELECT chrom,chromStart,chromEnd,name,score,strand FROM bed WHERE _row_id>=__LO__ AND _row_id<__HI__ ORDER BY _row_id

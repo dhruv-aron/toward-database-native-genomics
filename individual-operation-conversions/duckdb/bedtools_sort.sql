@@ -1,0 +1,4 @@
+CREATE OR REPLACE TEMP TABLE _cpu_bed_sort_chroms AS SELECT chrom,row_number() OVER(ORDER BY chrom)::BIGINT AS k FROM (SELECT DISTINCT chrom FROM bed_shuffled);
+SET VARIABLE _cpu_fast=(SELECT NOT EXISTS(SELECT 1 FROM bed_shuffled WHERE chrom IS NULL OR chromStart IS NULL OR _row_id IS NULL OR chromStart<0 OR chromStart>=268435456 OR _row_id<0 OR _row_id>=33554432) AND (SELECT COALESCE(max(k),0)<=255 FROM _cpu_bed_sort_chroms));
+SET VARIABLE _cpu_query=CASE WHEN getvariable('_cpu_fast') THEN 'SELECT b.chrom,b.chromStart,b.chromEnd,b.name,b.score,b.strand FROM bed_shuffled b JOIN _cpu_bed_sort_chroms c USING(chrom) ORDER BY (c.k*268435456+b.chromStart)*33554432+b._row_id' ELSE 'SELECT chrom, chromStart, chromEnd, name, score, strand FROM bed_shuffled ORDER BY chrom, chromStart, _row_id' END;
+SELECT * FROM query(getvariable('_cpu_query'));

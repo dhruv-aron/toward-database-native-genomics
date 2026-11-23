@@ -1,0 +1,2 @@
+-- GenomicSQLite 0.9.4 / SQLite SQL; use the bundled runtime.py helpers.
+SELECT a.chrom,max(a.chromStart,b.chromStart) AS chromStart,min(a.chromEnd,b.chromEnd) AS chromEnd,a.name,a.score,a.strand FROM bed1 a JOIN bed2 b ON b.rowid IN genomic_range_rowids('bed2',a.chrom,a.chromStart,a.chromEnd) AND CAST(b.chrom AS BLOB)=CAST(a.chrom AS BLOB) AND b.chromStart<a.chromEnd AND b.chromEnd>a.chromStart ORDER BY a._row_id,b._row_id;

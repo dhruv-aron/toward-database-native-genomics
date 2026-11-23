@@ -1,0 +1,23 @@
+sirius:
+  topology:
+    num_gpus: 1
+  memory:
+    gpu:
+      usage_limit_bytes: 20Gi
+    host:
+      capacity_bytes: 48Gi
+      block_size: 1Mi
+      pool_size: 128
+      initial_number_pools: 8
+    disk:
+      capacity_bytes: 1Ti
+      downgrade_root_dirs: "./spill"
+  executor:
+    pipeline:
+      num_threads: 4
+  operator_params:
+    scan_task_batch_size: 512Mi
+    hash_partition_bytes: 256Mi
+    concat_batch_bytes: 256Mi
+    max_build_hash_table_bytes: 512Mi
+    max_sort_partition_bytes: 512Mi

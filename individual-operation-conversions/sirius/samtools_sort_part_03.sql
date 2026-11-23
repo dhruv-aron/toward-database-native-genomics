@@ -1,0 +1,1 @@
+WITH selected AS MATERIALIZED (SELECT s.*,r.ref_order AS ref_key,(s.FLAG//16)%2 AS strand_key FROM sirius_sam_shuffled s JOIN sam_shuffled_references r USING(RNAME) WHERE r.ref_order>=15 AND r.ref_order<=195) SELECT * EXCLUDE (_row_id,ref_key,strand_key) FROM selected ORDER BY ((ref_key*268435456+POS)*2+strand_key)*33554432+_row_id;

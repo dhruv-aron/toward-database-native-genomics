@@ -1,0 +1,3 @@
+WITH a AS MATERIALIZED (SELECT _row_id::INTEGER AS a_id,chrom,chromStart::INTEGER AS s,chromEnd::INTEGER AS e,name,score::INTEGER AS score,strand FROM bed1 WHERE _row_id>=__LO__ AND _row_id<__HI__), b AS MATERIALIZED (SELECT _row_id::INTEGER AS b_id,chrom,chromStart::INTEGER AS s,chromEnd::INTEGER AS e,chromStart//128 AS cell FROM bed2), probes AS MATERIALIZED (SELECT *,s//128 AS cell FROM a UNION ALL SELECT *,s//128-1 AS cell FROM a UNION ALL SELECT *,s//128+1 AS cell FROM a)
+SELECT p.chrom,CASE WHEN p.s>b.s THEN p.s ELSE b.s END AS chromStart,CASE WHEN p.e<b.e THEN p.e ELSE b.e END AS chromEnd,p.name,p.score,p.strand FROM probes p JOIN b ON p.chrom=b.chrom AND p.cell=b.cell WHERE p.s<b.e AND b.s<p.e
+ORDER BY p.a_id::BIGINT*16777216+b.b_id;
