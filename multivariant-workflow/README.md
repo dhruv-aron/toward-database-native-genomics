@@ -1,8 +1,6 @@
 # Multivariant workflow
 
-The four backend directories contain the executed analysis SQL or shell/AWK.
-Only paths have been parameterized. Root scripts provide input preparation and
-a condensed benchmark runner; `@...@` paths in SQL are filled by that runner.
+The four backend directories (cli, duckdb, genomicsqlite, and sirius) contain the executed analysis SQL or shell/AWK.
 
 **Datasets.** GRCh38 autosomes 1–22; three K562 and three HepG2 ATAC-seq replicates:
 
@@ -23,8 +21,11 @@ and [GENCODE v50](https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/rele
 
 **Run from this directory.** Install SAMtools/BEDtools, DuckDB 1.5.6,
 GenomicSQLite 0.9.4 (Python package and SQLite extension), and the compatible
-Sirius/CUDA build described in the individual-operation README.
+Sirius requires a compatible NVIDIA GPU/driver with CUDA 13
+support and its matching DuckDB/Python build
+(commit `8d17afec481c56903b61b74a9787423b470298a1`).
 
+Examples:
 ```bash
 bash download_inputs.sh --execute --destination ../../data
 python prepare_inputs.py --data ../../data --out ../../data/prepared
@@ -37,10 +38,9 @@ python run_benchmark.py genomicsqlite --extension ../../extensions/libgenomicsql
 python run_benchmark.py sirius --extension ../../extensions/sirius.duckdb_extension
 ```
 
-Each backend runs one excluded warm-up and five measured fresh invocations.
-The timer includes analysis and final output; shared preparation/loading is
-excluded. OS cache stays warm, without uniform input locking. DuckDB uses eight
-threads/40 GB; Sirius settings are in `sirius/sirius.yaml`, with Parquet input
-representations and SSD spill. Outputs go to `../../output/`, outside this package.
+Each backend runs an initial (excluded) warm-up and five measured fresh invocations.
+The timer includes analysis and final output, but the initial shared preparation/loading is
+excluded. DuckDB uses eight threads/40 GB, please see `sirius/sirius.yaml` for the comprehensive Sirius settings (with Parquet input
+representations and SSD spill). The runner outputs go to `../../output/`, outside this package.
 The SQL, parser and loaders retain the benchmark's filtering, multiplicity,
-replicate normalization and allele-frequency rules. No data or saved results are included.
+replicate normalization and allele-frequency rules, not including any data or saved results.

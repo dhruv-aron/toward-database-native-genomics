@@ -1,24 +1,36 @@
 # Individual operations
 
-`duckdb/`, `genomicsqlite/` and `sirius/` contain the SQL used for the paper's
-operation comparisons, including loaders and Sirius batch templates. Scripts
-are in this directory. The runners are condensed from the benchmark harness;
-historical controllers, logs and validation records are omitted.
+Artifacts for Section IV-B (Figures 2-4) of
+[Toward Database-Native Genomics: A Vision for Declarative Genomic Analytics](https://arxiv.org/abs/2611.31893).
 
-**Inputs.** The benchmark uses 22,889,866 alignment records, prepared as
-`processed`, `processed1`, `processed2` and `shuffled` BAM/SAM/BED files,
-`fixmate.bam`/`.sam`, and `genome.txt`. The numbered files partition the input.
-The exact derived subset must be obtained from the authors: no verified public
-URL for it was retained. Upstream provenance is discussed in the
-[SamQL study](https://pmc.ncbi.nlm.nih.gov/articles/PMC8487582/); the retained BAM
-header also identifies ENCODE FASTQs ENCFF962SRP and ENCFF420XJE.
-`processed.bam` SHA-256:
-`7d53bea422213081a67e4fe5b524015d5323a1da47811d31bd19a0bb0605bc98`.
+## Files
 
-**Run.** Install SAMtools, BEDtools, DuckDB 1.5.6 and GenomicSQLite 0.9.4.
-Sirius additionally requires its matching DuckDB/Python build, CUDA 13 and a
-compatible NVIDIA GPU/driver (Sirius commit `8d17afec481c56903b61b74a9787423b470298a1`).
-From this directory, place inputs in `../../data/` and run, for example:
+- `duckdb/`, `genomicsqlite/`, `sirius/`: operation SQL, loaders, and Sirius batch templates.
+- [operations.json](operations.json): corresponding native SAMtools/BEDtools commands.
+- [prepare_inputs.sh](prepare_inputs.sh): format conversion;
+  [run_benchmark.py](run_benchmark.py) and [run_sirius.py](run_sirius.py): benchmark runners.
+
+## Data and preparation
+
+`processed.bam` is the primary coordinate-sorted benchmark input (being a randomly selected 10% subset of the
+[SamQL dataset](https://pmc.ncbi.nlm.nih.gov/articles/PMC8487582/)), thus containing 22,889,866 alignment records. 
+For two-file operations, its records were name-collated, split into two equal halves, and coordinate-sorted to produce `processed1.bam` and `processed2.bam`, each containing 11,444,933 records. 
+`shuffled.bam` is the collated version used for sort benchmarks; `fixmate.bam` is a name-collated input specifically for fixmate.
+The exact BAM files used can be found at [this Google Drive folder](https://drive.google.com/drive/folders/1yjZZTkjd9tUPvluX3bHW0dwCh7trdabz?usp=drive_link).
+
+If these five BAMs are placed in `../../data/`, `prepare_inputs.sh` can generate SAM files
+with `samtools view -h`, BED6 files with `bedtools bamtobed` (except for fixmate),
+and `genome.txt` from the main BAM's reference names and lengths. Native SAMtools
+reads BAM, while the SQL counterparts load the corresponding SAM. BEDtools and its SQL counterparts use BED.
+
+## Run
+
+To run, use Linux with Bash, Python 3, SAMtools, BEDtools, DuckDB 1.5.6 (CLI and Python
+package), and GenomicSQLite 0.9.4. Sirius requires a compatible NVIDIA GPU/driver with CUDA 13
+support and its matching DuckDB/Python build
+(commit `8d17afec481c56903b61b74a9787423b470298a1`).
+
+Example runs from this directory:
 
 ```bash
 bash prepare_inputs.sh ../../data
@@ -32,16 +44,13 @@ python run_sirius.py bedtools merge --database ../../data/bed.duckdb \
   --extension ../../extensions/sirius.duckdb_extension
 ```
 
-Use `samtools` instead of `bedtools` to load/run that family. `operations.json`
-records the native commands; SQL filenames identify the corresponding operation.
-Loading is untimed. CLI/GenomicSQLite/DuckDB full invocations prewarm and lock
-input pages (raise the OS memlock limit; `--code-file` adds shared libraries).
-The DuckDB/Sirius comparison instead times native execution and complete chunk
-consumption, excluding preparation, compilation and text export; inputs are
-prewarmed, with operation-dependent Sirius GPU pinning. DuckDB uses eight threads
-and 40 GB; Sirius resource limits are in `sirius.yaml`.
+Replace `bedtools` with `samtools` to load/run that family, using separate database
+paths. Choose operations from `operations.json`, and use `--data` for another input directory.
 
-Sirius batch bounds and guards are retained in `run_sirius.py`; SAM part files
-show the issued queries. Five operations are unsupported: BEDtools random/shuffle
-and SAMtools fixmate/merge/reset. IGV/links SQL returns records for client formatting,
-which is outside the native execution timer. No datasets or saved results are included.
+Preparation/loading is untimed. CLI, GenomicSQLite, and DuckDB benchmarks
+include output consumption and prewarm/lock input pages.
+`duckdb-native` and Sirius time execution and native result consumption, excluding
+setup, compilation, and text export. DuckDB uses eight threads/40 GB, while Sirius
+settings are in [sirius.yaml](sirius.yaml).
+
+Sirius does not support BEDtools random/shuffle or SAMtools fixmate/merge/reset.
